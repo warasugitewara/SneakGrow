@@ -1,0 +1,43 @@
+# Kotlin for Forge の言語ローダーを使用する (サーバーに KFF 4.x の導入が必要)
+modLoader="kotlinforforge"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://github.com/warasugitewara/sneakgrow/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''
+しゃがむだけで、周囲の苗木・農作物・子供Mobの成長を早めます。
+
+ブロック・アイテム・エンティティ・カスタムパケットを一切登録しないため、
+サーバーにのみ導入すれば動作します。クライアント側への追加は不要です。
+
+設定は world/serverconfig/sneakgrow-server.toml (新規ワールドの初期値は
+defaultconfigs/sneakgrow-server.toml)、または OP 権限の
+/sneakgrow コマンドから変更できます。
+'''
+
+# Forge 47 (1.20.1) の依存指定は NeoForge の type="required" ではなく mandatory を使う
+[[dependencies.${mod_id}]]
+modId="forge"
+mandatory=true
+versionRange="${forge_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+mandatory=true
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="kotlinforforge"
+mandatory=true
+versionRange="${kff_version_range}"
+ordering="NONE"
+side="BOTH"
