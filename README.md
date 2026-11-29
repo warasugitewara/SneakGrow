@@ -4,12 +4,13 @@
 
 # 🌱 SneakGrow
 
-**しゃがむだけで、苗木・農作物・子供Mobの成長を早める Paper プラグイン / NeoForge MOD**
+**しゃがむだけで、苗木・農作物・子供Mobの成長を早める Paper プラグイン / NeoForge・Forge MOD**
 
 [![Build](https://github.com/warasugitewara/sneakgrow/actions/workflows/build.yml/badge.svg)](https://github.com/warasugitewara/sneakgrow/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/warasugitewara/sneakgrow?label=release)](https://github.com/warasugitewara/sneakgrow/releases/latest)
 [![Paper](https://img.shields.io/badge/Paper-26.1.2-2C2C2C)](https://papermc.io/)
 [![NeoForge](https://img.shields.io/badge/NeoForge-21.1.248%20%2F%201.21.1-F16436)](https://neoforged.net/)
+[![Forge](https://img.shields.io/badge/Forge-47.4.28%20%2F%201.20.1-DFA86A)](https://files.minecraftforge.net/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 </div>
@@ -28,6 +29,7 @@
   - [設定 (config.yml)](#-設定-configyml)
   - [ビルド方法](#-ビルド方法)
 - [NeoForge 版 (ATM10 / 1.21.1)](#-neoforge-版-atm10--1211)
+- [Forge 版 (1.20.1)](#-forge-版-1201)
 - [ライセンス](#-ライセンス)
 
 ## ✨ 機能
@@ -239,6 +241,36 @@ cd neoforge
 
 `neoforge/build/libs/sneakgrow-<version>.jar` に MOD が出力されます。
 `./gradlew runServer` で NeoForge 開発サーバーを起動して動作確認できます。
+
+## 🔥 Forge 版 (1.20.1)
+
+`forge-1.20.1/` に、**Minecraft 1.20.1 / Forge 47.x** 向けの移植版があります。中身は NeoForge 版と同じで、Forge 1.20.1 の API に合わせて書き直したものです。
+
+> [!IMPORTANT]
+> NeoForge 版と同じく**サーバーサイド完結**です。サーバーの `mods` フォルダに入れるだけで動作し、クライアント側への追加は不要です。
+
+### 📦 導入方法
+
+1. `sneakgrow-forge-1.20.1-<version>.jar` と **[Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) 4.11 以降 (4.x 系)** をサーバーの `mods` フォルダに配置
+2. サーバーを起動すると `world/serverconfig/sneakgrow-server.toml` が生成されます
+
+### 🔧 設定・コマンド
+
+設定項目と `/sneakgrow` コマンドは NeoForge 版と同じです ([設定](#-設定-configsneakgrow-servertoml) / [コマンド](#%EF%B8%8F-コマンド))。ただし次の点が異なります。
+
+- `[botanypots]` セクションはありません。**Botany Pots 連携は Forge 版には含めていません**
+- 設定ファイルの場所は `world/serverconfig/sneakgrow-server.toml` です。新規ワールドの初期値は `defaultconfigs/sneakgrow-server.toml` に置くと反映されます
+
+### 🛠️ ビルド方法
+
+JDK 17 でコンパイルします。Gradle 自体は JDK 17〜21 で起動してください (Gradle Wrapper 同梱)。
+
+```bash
+cd forge-1.20.1
+./gradlew build
+```
+
+`forge-1.20.1/build/libs/sneakgrow-forge-1.20.1-<version>.jar` に MOD が出力されます。
 
 ## 📄 ライセンス
 
