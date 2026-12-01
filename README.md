@@ -258,7 +258,8 @@ cd neoforge
 
 設定項目と `/sneakgrow` コマンドは NeoForge 版と同じです ([設定](#-設定-configsneakgrow-servertoml) / [コマンド](#%EF%B8%8F-コマンド))。ただし次の点が異なります。
 
-- `[botanypots]` セクションはありません。**Botany Pots 連携は Forge 版には含めていません**
+- `[botanypots]` は `enabled`・`minGrowthTicks`・`maxGrowthTicks` の 3 項目です。既定値は Botany Pots 13.x の骨粉レシピと同じ **400〜550 tick** で、`cooldownTicks` はありません (13.x にはポット側のクールダウンが無いため)
+- Botany Pots 13.x には「最後の 20 tick を残す」仕組みが無いため、手で骨粉を使うのと同じく**収穫状態まで成長させられます**
 - 設定ファイルの場所は `world/serverconfig/sneakgrow-server.toml` です。新規ワールドの初期値は `defaultconfigs/sneakgrow-server.toml` に置くと反映されます
 
 ### 🛠️ ビルド方法
