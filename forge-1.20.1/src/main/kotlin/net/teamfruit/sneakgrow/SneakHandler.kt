@@ -141,7 +141,9 @@ object SneakHandler {
         val id = BuiltInRegistries.BLOCK.getKey(block)
         if (!settings.isAllowed(id)) return false
 
-        val bonemealable = block as? BonemealableBlock ?: return false
+        val bonemealable = block as? BonemealableBlock
+            // Botany Pots のように BonemealableBlock を実装しない栽培ブロックの受け皿
+            ?: return tryGrowBotanyPot(player, level, pos, blockState, settings)
 
         val isSapling = block is SaplingBlock
         if (isSapling && !settings.growSaplings) return false
@@ -170,6 +172,30 @@ object SneakHandler {
             return false
         }
         bonemealable.performBonemeal(level, level.random, pos, blockState)
+
+        spawnGrowParticles(level, pos, settings)
+        return true
+    }
+
+    /** @return Botany Pots のポットを成長させた場合のみ true */
+    private fun tryGrowBotanyPot(
+        player: ServerPlayer,
+        level: ServerLevel,
+        pos: BlockPos,
+        blockState: BlockState,
+        settings: Settings,
+    ): Boolean {
+        if (!settings.growCrops || !settings.botanyPotsEnabled) return false
+        if (!BotanyPotsIntegration.isAvailable) return false
+
+        // 骨粉が効くブロックとして扱うため、保護MOD等に拒否の機会を与える点は同じにする
+        if (settings.fireBonemealEvent) {
+            val event = BonemealEvent(player, level, pos, blockState, ItemStack.EMPTY)
+            if (MinecraftForge.EVENT_BUS.post(event)) return false
+            if (event.result == Event.Result.ALLOW) return true
+        }
+
+        if (!BotanyPotsIntegration.tryGrow(level, pos, settings)) return false
 
         spawnGrowParticles(level, pos, settings)
         return true

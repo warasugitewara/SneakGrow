@@ -254,6 +254,15 @@ object SneakGrowCommand {
         for (setting in Config.allSettings) {
             source.sendSuccess({ entry(setting.key, setting.get().toString()) }, false)
         }
+        source.sendSuccess(
+            {
+                entry(
+                    "botanypots (連携状態)",
+                    if (BotanyPotsIntegration.isAvailable) "利用可能" else "利用不可 (MOD未導入またはAPI不一致)",
+                )
+            },
+            false,
+        )
         showFilter(source)
         return showForce(source)
     }

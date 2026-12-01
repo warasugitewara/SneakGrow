@@ -41,6 +41,9 @@ data class Settings(
     val filterNamespaces: Set<String>,
     val forceBlocks: Set<ResourceLocation>,
     val forceNamespaces: Set<String>,
+    val botanyPotsEnabled: Boolean,
+    val botanyPotsMinGrowthTicks: Int,
+    val botanyPotsMaxGrowthTicks: Int,
 ) {
     /** [id] のブロックがフィルタを通過するか。 */
     fun isAllowed(id: ResourceLocation): Boolean {
@@ -135,6 +138,12 @@ object Config {
          * 骨粉での成長を意図的に無効化している。既定でここに入れておく。
          */
         val FORCE_NAMESPACES = listOf("mysticalagriculture")
+
+        const val BOTANY_POTS_ENABLED = true
+
+        // 本家 botanypots 13.x の data/botanypots/recipes/minecraft/fertilizer/bonemeal.json と同値
+        const val BOTANY_POTS_MIN_GROWTH_TICKS = 400
+        const val BOTANY_POTS_MAX_GROWTH_TICKS = 550
     }
 
     private val cooldownTicks: ForgeConfigSpec.IntValue
@@ -159,6 +168,10 @@ object Config {
 
     val forceBlocks: ForgeConfigSpec.ConfigValue<MutableList<out String>>
     val forceNamespaces: ForgeConfigSpec.ConfigValue<MutableList<out String>>
+
+    private val botanyPotsEnabled: ForgeConfigSpec.BooleanValue
+    private val botanyPotsMinGrowthTicks: ForgeConfigSpec.IntValue
+    private val botanyPotsMaxGrowthTicks: ForgeConfigSpec.IntValue
 
     val intSettings: List<IntSetting>
     val doubleSettings: List<DoubleSetting>
@@ -192,6 +205,9 @@ object Config {
         filterNamespaces = emptySet(),
         forceBlocks = emptySet(),
         forceNamespaces = Defaults.FORCE_NAMESPACES.toSet(),
+        botanyPotsEnabled = Defaults.BOTANY_POTS_ENABLED,
+        botanyPotsMinGrowthTicks = Defaults.BOTANY_POTS_MIN_GROWTH_TICKS,
+        botanyPotsMaxGrowthTicks = Defaults.BOTANY_POTS_MAX_GROWTH_TICKS,
     )
         private set
 
@@ -354,6 +370,31 @@ object Config {
 
         builder.pop()
 
+        builder
+            .comment(
+                "Botany Pots 連携",
+                "Botany Pots のポットは BonemealableBlock ではなく BlockEntity 側で成長を管理するため、",
+                "専用の処理で成長させる。Botany Pots が導入されていない場合は何もしない。",
+            )
+            .push("botanypots")
+        keyPrefix = "botanypots."
+
+        botanyPotsEnabled = boolean(
+            "enabled", Defaults.BOTANY_POTS_ENABLED,
+            "Botany Pots のポットを成長対象にするか (tweaks.growCrops も true である必要がある)",
+        )
+        botanyPotsMinGrowthTicks = int(
+            "minGrowthTicks", Defaults.BOTANY_POTS_MIN_GROWTH_TICKS, 1, 24000,
+            "1回で進める成長量の下限 (tick)。本家の骨粉レシピは 400",
+        )
+        botanyPotsMaxGrowthTicks = int(
+            "maxGrowthTicks", Defaults.BOTANY_POTS_MAX_GROWTH_TICKS, 1, 24000,
+            "1回で進める成長量の上限 (tick)。本家の骨粉レシピは 550",
+            "minGrowthTicks より小さい場合は minGrowthTicks が使われる",
+        )
+
+        builder.pop()
+
         SPEC = builder.build()
         intSettings = ints
         doubleSettings = doubles
@@ -385,6 +426,9 @@ object Config {
             filterNamespaces = filterNamespaces.get().toCollection(LinkedHashSet()),
             forceBlocks = forceBlocks.get().mapNotNullTo(LinkedHashSet()) { ResourceLocation.tryParse(it) },
             forceNamespaces = forceNamespaces.get().toCollection(LinkedHashSet()),
+            botanyPotsEnabled = botanyPotsEnabled.get(),
+            botanyPotsMinGrowthTicks = botanyPotsMinGrowthTicks.get(),
+            botanyPotsMaxGrowthTicks = botanyPotsMaxGrowthTicks.get(),
         )
     }
 

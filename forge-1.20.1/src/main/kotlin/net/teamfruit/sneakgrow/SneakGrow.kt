@@ -11,6 +11,7 @@ import net.minecraftforge.fml.ModLoadingContext
 import net.minecraftforge.fml.common.Mod
 import net.minecraftforge.fml.config.ModConfig
 import net.minecraftforge.fml.event.config.ModConfigEvent
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
 import org.slf4j.Logger
 import thedarkcolour.kotlinforforge.forge.FORGE_BUS
 import thedarkcolour.kotlinforforge.forge.MOD_BUS
@@ -46,6 +47,7 @@ object SneakGrow {
         // (Forge の EventBus には NeoForge の addListener(Class, Consumer) が無い)。
         MOD_BUS.addListener(EventPriority.NORMAL, false, ModConfigEvent.Loading::class.java, Config::onLoad)
         MOD_BUS.addListener(EventPriority.NORMAL, false, ModConfigEvent.Reloading::class.java, Config::onReload)
+        MOD_BUS.addListener(EventPriority.NORMAL, false, FMLCommonSetupEvent::class.java, ::onCommonSetup)
 
         FORGE_BUS.addListener(EventPriority.NORMAL, false, TickEvent.PlayerTickEvent::class.java, SneakHandler::onPlayerTick)
         FORGE_BUS.addListener(
@@ -61,5 +63,10 @@ object SneakGrow {
             RegisterCommandsEvent::class.java,
             SneakGrowCommand::onRegisterCommands,
         )
+    }
+
+    /** 全MODのロード後に、任意連携が使えるかを確認する。 */
+    private fun onCommonSetup(@Suppress("UNUSED_PARAMETER") event: FMLCommonSetupEvent) {
+        BotanyPotsIntegration.probe()
     }
 }
